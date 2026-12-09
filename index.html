@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>أدعيتي - كتابة الأدعية على الصور</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#0d5c3f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Almarai:wght@400;700&family=Tajawal:wght@400;700&family=Scheherazade+New:wght@700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; font-family:'Cairo',sans-serif; background:#f0f4f1; color:#222; padding-bottom:30px}
+  header{background:linear-gradient(135deg,#0d5c3f,#128a5f); color:white; text-align:center; padding:18px 10px 14px; border-radius:0 0 20px 20px; box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  header h1{margin:0; font-family:'Amiri',serif; font-size:30px}
+  header p{margin:4px 0 0; font-size:13px; opacity:.9}
+  .container{padding:14px; max-width:520px; margin:auto}
+  .card{background:white; border-radius:16px; padding:14px; margin-bottom:14px; box-shadow:0 2px 10px rgba(0,0,0,.07)}
+  canvas{width:100%; border-radius:12px; background:#eee; display:block; touch-action:none}
+  label{font-weight:700; font-size:14px; display:block; margin:12px 0 6px}
+  input[type="text"], textarea, select{width:100%; padding:12px; border:1.5px solid #ddd; border-radius:12px; font-family:inherit; font-size:16px; outline:none}
+  textarea{min-height:70px; resize:vertical}
+  .row{display:flex; gap:10px}
+  .row > div{flex:1}
+  .colors{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px}
+  .color{width:36px; height:36px; border-radius:50%; border:3px solid transparent; cursor:pointer}
+  .color.active{border-color:#000; transform:scale(1.1)}
+  input[type="range"]{width:100%}
+  .btn{width:100%; border:none; padding:14px; border-radius:14px; font-size:17px; font-weight:700; color:white; cursor:pointer; margin-top:10px; font-family:inherit}
+  .btn-green{background:#4CAF50}
+  .btn-blue{background:#2196F3}
+  .btn-orange{background:#FF9800; font-size:18px}
+  .btn-gray{background:#666}
+  .dua-list{display:flex; gap:8px; flex-wrap:wrap}
+  .dua-chip{background:#e8f5e9; border:1px solid #c8e6c9; padding:7px 10px; border-radius:20px; font-size:13px; cursor:pointer}
+  .hint{font-size:12px; color:#888; text-align:center; margin-top:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✨ أدعيتي ✨</h1>
+  <p>اكتب دعاءك بخط عربي جميل على صورتك</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <canvas id="canvas" width="1080" height="1080"></canvas>
+    <p class="hint">اسحب النص على الصورة لتغيير مكانه 👆</p>
+    <button class="btn btn-green" onclick="document.getElementById('fileInput').click()">📷 اختر صورة من هاتفك</button>
+    <input type="file" id="fileInput" accept="image/*" hidden>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn-gray" onclick="setBackground('white')" style="margin:0">خلفية بيضاء</button>
+      <button class="btn btn-gray" onclick="setBackground('islamic')" style="margin:0">خلفية إسلامية</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>✍️ اكتب الدعاء</label>
+    <textarea id="duaText" placeholder="مثال: اللهم ارزقنا راحة البال وتقبل دعاءنا">اللهم ارزقنا راحة البال</textarea>
+
+    <label>أدعية جاهزة - اضغط لتختار:</label>
+    <div class="dua-list">
+      <span class="dua-chip" onclick="setDua(this)">اللهم ارزقنا راحة البال</span>
+      <span class="dua-chip" onclick="setDua(this)">ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة</span>
+      <span class="dua-chip" onclick="setDua(this)">اللهم اشف مرضانا وارحم موتانا</span>
+      <span class="dua-chip" onclick="setDua(this)">اللهم اجعل هذا اليوم مباركا</span>
+      <span class="dua-chip" onclick="setDua(this)">صباح النور يا حبيبي</span>
+      <span class="dua-chip" onclick="setDua(this)">اللهم افتح لنا أبواب رحمتك</span>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>الخط العربي</label>
+        <select id="fontSelect" onchange="draw()">
+          <option value="Amiri">Amiri - أميري</option>
+          <option value="Cairo">Cairo - القاهرة</option>
+          <option value="Almarai">Almarai - المراعي</option>
+          <option value="Tajawal">Tajawal - تجوال</option>
+          <option value="'Scheherazade New'">Scheherazade - شهرزاد</option>
+        </select>
+      </div>
+      <div>
+        <label>مكان النص</label>
+        <select id="posSelect" onchange="draw()">
+          <option value="center">في الوسط</option>
+          <option value="top">فوق</option>
+          <option value="bottom">تحت</option>
+        </select>
+      </div>
+    </div>
+
+    <label>لون النص</label>
+    <div class="colors" id="colors">
+      <div class="color active" data-color="#FFFFFF" style="background:#fff; border:1px solid #ccc" onclick="setColor(this)"></div>
+      <div class="color" data-color="#FFD700" style="background:#FFD700" onclick="setColor(this)"></div>
+      <div class="color" data-color="#000000" style="background:#000" onclick="setColor(this)"></div>
+      <div class="color" data-color="#0d5c3f" style="background:#0d5c3f" onclick="setColor(this)"></div>
+      <div class="color" data-color="#C0392B" style="background:#C0392B" onclick="setColor(this)"></div>
+      <div class="color" data-color="#2196F3" style="background:#2196F3" onclick="setColor(this)"></div>
+    </div>
+
+    <label>حجم الخط: <span id="sizeVal">70</span></label>
+    <input type="range" id="sizeRange" min="30" max="120" value="70" oninput="document.getElementById('sizeVal').innerText=this.value; draw()">
+
+    <label><input type="checkbox" id="shadowCheck" checked onchange="draw()"> ظل للنص ليبان واضح</label>
+
+    <button class="btn btn-blue" onclick="draw()">✍️ أضف الدعاء على الصورة</button>
+  </div>
+
+  <div class="card">
+    <button class="btn btn-orange" onclick="download()">💾 تحميل الصورة في هاتفي</button>
+    <button class="btn btn-green" onclick="shareImage()" style="background:#25D366">📲 مشاركة في واتساب</button>
+    <p class="hint">الصورة غادي تهبط بجودة عالية 1080x1080</p>
+  </div>
+
+</div>
+
+<script>
+let img = null;
+let currentColor = '#FFFFFF';
+let textX = 540, textY = 540;
+let isDragging = false;
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function setDua(el){ document.getElementById('duaText').value = el.innerText; draw(); }
+function setColor(el){
+  document.querySelectorAll('.color').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  currentColor = el.dataset.color; draw();
+}
+function setBackground(type){
+  img = null;
+  if(type==='white'){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,1080,1080); }
+  else{
+    let g = ctx.createLinearGradient(0,0,0,1080);
+    g.addColorStop(0,'#0d5c3f'); g.addColorStop(1,'#0a3d2a');
+    ctx.fillStyle=g; ctx.fillRect(0,0,1080,1080);
+    ctx.strokeStyle='rgba(255,215,0,0.3)'; ctx.lineWidth=8; ctx.strokeRect(30,30,1020,1020);
+  }
+  draw();
+}
+document.getElementById('fileInput').addEventListener('change', function(e){
+  let file = e.target.files[0]; if(!file) return;
+  let reader = new FileReader();
+  reader.onload = function(ev){
+    img = new Image();
+    img.onload = function(){ draw(); };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+function draw(){
+  ctx.clearRect(0,0,1080,1080);
+  if(img){
+    // Cover fit
+    let scale = Math.max(1080/img.width, 1080/img.height);
+    let w = img.width*scale, h = img.height*scale;
+    ctx.drawImage(img, (1080-w)/2, (1080-h)/2, w, h);
+    ctx.fillStyle='rgba(0,0,0,0.25)'; ctx.fillRect(0,0,1080,1080);
+  } else {
+    ctx.fillStyle='#eeeeee'; ctx.fillRect(0,0,1080,1080);
+    ctx.fillStyle='#999'; ctx.font='40px Cairo'; ctx.textAlign='center';
+    ctx.fillText('اختر صورة أو خلفية من فوق', 540, 540);
+    return;
+  }
+  let text = document.getElementById('duaText').value || 'اللهم ارزقنا راحة البال';
+  let font = document.getElementById('fontSelect').value;
+  let size = document.getElementById('sizeRange').value;
+  let pos = document.getElementById('posSelect').value;
+  if(pos==='top') textY = 250;
+  if(pos==='center') textY = 540;
+  if(pos==='bottom') textY = 850;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font = `700 ${size}px ${font}, Amiri, serif`;
+  ctx.direction='rtl';
+  // Wrap text
+  let lines = wrapText(text, 900);
+  let lineHeight = size*1.4;
+  let startY = textY - (lines.length-1)*lineHeight/2;
+  lines.forEach((line,i)=>{
+    let y = startY + i*lineHeight;
+    if(document.getElementById('shadowCheck').checked){
+      ctx.shadowColor='rgba(0,0,0,0.8)'; ctx.shadowBlur=15; ctx.shadowOffsetY=4;
+    } else { ctx.shadowColor='transparent'; ctx.shadowBlur=0; }
+    ctx.fillStyle=currentColor;
+    ctx.fillText(line, 540, y);
+  });
+  ctx.shadowColor='transparent'; ctx.shadowBlur=0;
+}
+function wrapText(text, maxWidth){
+  let words = text.split(' ');
+  let lines=[], line='';
+  for(let w of words){
+    let test = line ? line+' '+w : w;
+    if(ctx.measureText(test).width > maxWidth && line){ lines.push(line); line=w; }
+    else line=test;
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+// Drag to move text
+canvas.addEventListener('touchstart', e=>{ isDragging=true; });
+canvas.addEventListener('touchmove', e=>{
+  if(!isDragging) return;
+  let rect = canvas.getBoundingClientRect();
+  let t = e.touches[0];
+  textY = (t.clientY - rect.top) / rect.height * 1080;
+  draw(); e.preventDefault();
+});
+canvas.addEventListener('touchend', ()=>{ isDragging=false; });
+canvas.addEventListener('mousedown', ()=>{ isDragging=true; });
+canvas.addEventListener('mousemove', e=>{
+  if(!isDragging) return;
+  let rect = canvas.getBoundingClientRect();
+  textY = (e.clientY - rect.top) / rect.height * 1080;
+  draw();
+});
+canvas.addEventListener('mouseup', ()=>{ isDragging=false; });
+
+function download(){
+  draw();
+  let link = document.createElement('a');
+  link.download = 'dua-'+Date.now()+'.png';
+  link.href = canvas.toDataURL('image/png', 1.0);
+  link.click();
+  alert('تم تحميل الصورة بنجاح ✅ ستجدها في مجلد التنزيلات');
+}
+async function shareImage(){
+  draw();
+  canvas.toBlob(async (blob)=>{
+    let file = new File([blob], 'dua.png', {type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], title:'دعاء', text:'دعاء من تطبيق أدعيتي'}); }catch(e){}
+    } else { download(); alert('الجهاز لا يدعم المشاركة المباشرة، تم تحميل الصورة'); }
+  });
+}
+document.fonts.ready.then(()=>{ setBackground('islamic'); });
+</script>
+</body>
+</html>
